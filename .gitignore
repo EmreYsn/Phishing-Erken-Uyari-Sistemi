@@ -1,0 +1,31 @@
+# Devasa Veri Setleri
+*.csv
+
+# Sadece grafik çizdirmeye yarayan geçici test verileri
+dt_hybrid.pkl
+dt_hybrid2.pkl
+dt_model.pkl
+lgbm_hybrid.pkl
+lgbm_hybrid2.pkl
+lgbm_model.pkl
+megazord_hybrid.pkl
+megazord_hybrid2.pkl
+megazord_modeli.pkl
+rf_hybrid.pkl
+rf_hybrid2.pkl
+rf_model.pkl
+svm_hybrid.pkl
+svm_hybrid2.pkl
+svm_model.pkl
+tfidf_hybrid2.pkl
+xgb_hybrid.pkl
+xgb_hybrid2.pkl
+xgb_model.pkl
+veri_analizi.ipynb
+
+X_test_hibrit.pkl
+y_test.pkl
+
+# Python Ön Bellek Dosyaları
+__pycache__/
+.ipynb_checkpoints/
