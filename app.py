@@ -48,35 +48,29 @@ st.markdown("""
 
 def ozellik_hazirla(url):
     features = []
-    features.append(len(url)) # 1. Uzunluk
-    features.append(url.count('.')) # 2. Nokta
-    features.append(url.count('-')) # 3. Tire
-    features.append(url.count('_')) # 4. Alt Çizgi
-    features.append(url.count('@')) # 5. Et
-    features.append(url.count('?')) # 6. Soru İşareti
-    features.append(url.count('=')) # 7. Eşittir
-    features.append(sum(c.isdigit() for c in url)) # 8. Rakam
-    features.append(1 if url.startswith('https') else 0) # 9. HTTPS
+    features.append(len(url)) # 0: uzunluk
+    features.append(url.count('@')) # 1: at_isareti
+    features.append(url.count('-')) # 2: tire_sayisi
     
-    try:
-        parsed = urlparse(url if url.startswith('http') else 'http://' + url)
-        features.append(len(parsed.netloc.split('.')) - 2) # 10. Subdomain Derinliği
-    except:
-        features.append(0)
+    ip_pattern = re.compile(r'(([01]?\d\d?|2[0-4]\d|25[0-5])\.){3}([01]?\d\d?|2[0-4]\d|25[0-5])')
+    features.append(1 if ip_pattern.search(url) else 0) # 3: ip_var_mi
+    
+    features.append(url.count('.')) # 4: nokta_sayisi
+    features.append(1 if url.startswith('https') else 0) # 5: https_var_mi
+    features.append(sum(c.isdigit() for c in url)) # 6: rakam_sayisi
+    
+    tuzak_kelimeler = ['login', 'verify', 'update', 'secure', 'account', 'bank', 'confirm', 'free', 'bonus', 'admin']
+    tuzak_sayisi = sum(url.lower().count(kelime) for kelime in tuzak_kelimeler)
+    features.append(tuzak_sayisi) # 7: tuzak_kelime
     
     return [features]
 
 def analiz_nedenlerini_bul(url):
     nedenler = []
-    # Siber suçluların en çok kullandığı kelimeler
     suspicious_words = ['login', 'verify', 'update', 'account', 'secure', 'bank', 'confirm', 'password']
-    
-    # 1. Kelime Analizi
     for word in suspicious_words:
         if word in url.lower():
             nedenler.append(f"🚩 Şüpheli anahtar kelime tespit edildi: **'{word}'**")
-    
-    # 2. Yapısal Analiz (Sektörel Örüntüler)
     if len(url) > 75:
         nedenler.append("🚩 URL uzunluğu alışılmadık derecede fazla (Kafa karıştırma taktiği).")
     if url.count('.') > 3:
@@ -87,10 +81,8 @@ def analiz_nedenlerini_bul(url):
         nedenler.append("🚩 Doğrudan IP adresi üzerinden bağlantı sağlanıyor (Güvenilirlik düşük).")
     if url.lower().endswith('.io') or '.io/' in url.lower():
         nedenler.append("🚩 Üst seviye alan adı (.io), oltalama faaliyetlerinde istatistiksel olarak yüksek risk barındırmaktadır.")
-        
     return nedenler
 
-# Ana Başlık
 st.title("🛡️ Oltalama Erken Uyarı Sistemi")
 st.markdown("### Siber Tehdit Laboratuvarına Hoş Geldiniz!")
 st.write("Lütfen analiz etmek istediğiniz bağlantıyı aşağıya yapıştırın. Sistemimiz, arkadaki makine öğrenimi modellerini kullanarak saniyeler içinde güvenlik analizi yapacaktır.")
@@ -98,58 +90,35 @@ st.write("Lütfen analiz etmek istediğiniz bağlantıyı aşağıya yapıştır
 st.sidebar.markdown("## 🔍 Analist Paneli")
 uzman_modu = st.sidebar.checkbox("🔬 Uzman Analiz Modunu Etkinleştir")
 if uzman_modu:
-    st.sidebar.info("Şu an 'Analist' profilindesiniz. Derin yapısal analiz ve SHAP istatistikleri sunulacaktır.")
+    st.sidebar.info("Şu an 'Analist' profilindesiniz. Derin yapısal analiz ve arka plan istatistikleri sunulacaktır.")
 
 st.markdown("---")
-
-# Zeka Seçimi
 st.markdown("### 🧠 Zeka Seçimi")
 secilen_motor = st.selectbox(
     "Taramayı yapacak yapay zeka modelini seçiniz:",
-    (
-        "🦸‍♂️ KARMA (Ortak Akıl - %96.24)",
-        "🏎️ XGBoost (%94.29)",
-        "🌳 Random Forest (%96.87)",
-        "🚀 LightGBM (%94.39)",
-        "📐 SVM (%94.67)",
-        "🌲 Karar Ağacı (%96.10)"
-    )
+    ("🦸‍♂️ KARMA (Ortak Akıl - %96.24)", "🏎️ XGBoost (%94.29)", "🌳 Random Forest (%96.87)", 
+     "🚀 LightGBM (%94.39)", "📐 SVM (%94.67)", "🌲 Karar Ağacı (%96.10)")
 )
 
 st.markdown("---")
-
-beyaz_liste = [
-    "youtube.com", "google.com", "facebook.com", "instagram.com", "twitter.com", "youthall.com", 
-    "linkedin.com", "github.com", "microsoft.com", "apple.com", "netflix.com", "coderspace.io",
-    "amazon.com", "trendyol.com", "hepsiburada.com", "e-devlet.gov.tr", "turkiye.gov.tr",
-    "chatgpt.com", "openai.com", "claude.ai", "anthropic.com", "epicgames.com",
-    "localhost", "127.0.0.1","cisco.com", "netacad.com", "steampowered.com", "steamcommunity.com"
-]
+beyaz_liste = ["youtube.com", "google.com", "facebook.com", "instagram.com", "twitter.com", "youthall.com", 
+               "linkedin.com", "github.com", "microsoft.com", "apple.com", "netflix.com", "coderspace.io",
+               "amazon.com", "trendyol.com", "hepsiburada.com", "e-devlet.gov.tr", "turkiye.gov.tr",
+               "chatgpt.com", "openai.com", "claude.ai", "anthropic.com", "epicgames.com", "localhost", 
+               "127.0.0.1","cisco.com", "netacad.com", "steampowered.com", "steamcommunity.com"]
 
 st.markdown("### 🔍 İncelenecek URL'yi Girin:")
 col_proto, col_url = st.columns([1, 4])
-
 with col_proto:
-    # Güvenlik standardı: Varsayılan her zaman https:// olmalı
-    secilen_protokol = st.selectbox(
-        "Protokol",
-        ["https://", "http://"], 
-        label_visibility="collapsed" # Claude'un efsane UX dokunuşu
-    )
+    secilen_protokol = st.selectbox("Protokol", ["https://", "http://"], label_visibility="collapsed")
 with col_url:
-    saf_url_girisi = st.text_input(
-        "URL",
-        placeholder="example.com/login",
-        label_visibility="collapsed" # Claude'un efsane UX dokunuşu
-    )
+    saf_url_girisi = st.text_input("URL", placeholder="example.com/login", label_visibility="collapsed")
 
 if st.button("🚀 Bağlantıyı Tara"):
     if saf_url_girisi:
-        # === 1. AŞAMA: URL STERİLİZASYONU ===
         temizlenmis_saf_url = re.sub(r'^https?:\/\/', '', saf_url_girisi.strip())
         tam_url = secilen_protokol + temizlenmis_saf_url
         parsed_url = urlparse(tam_url)
-        
         domain = parsed_url.netloc.replace('www.', '').split(':')[0]
         sade_url = urlunparse((parsed_url.scheme, domain, parsed_url.path, '', '', ''))
 
@@ -164,24 +133,19 @@ if st.button("🚀 Bağlantıyı Tara"):
         if guvenli_mi:
              st.markdown("### 📊 Analiz Sonucu")
              st.success(f"✅ GÜVENLİ! Bağlantı '{eslesen_kok_domain}' adlı küresel Beyaz Liste (Whitelist) alan adına aittir.")
-        
         else:
             with st.spinner('Sistem bağlantıyı hücresel düzeyde analiz ediyor... Lütfen bekleyin.'):
                 try:
-                    # Model ve Sözlük Yükleme
-                    tfidf = joblib.load('tfidf_hybrid2.pkl')
+                    tfidf = joblib.load('tfidf_vektoru.pkl')
                     
-                    if "KARMA" in secilen_motor: model = joblib.load('megazord_hybrid2.pkl')
-                    elif "XGBoost" in secilen_motor: model = joblib.load('xgb_hybrid2.pkl')
-                    elif "Random Forest" in secilen_motor: model = joblib.load('rf_hybrid2.pkl')
-                    elif "LightGBM" in secilen_motor: model = joblib.load('lgbm_hybrid2.pkl')
-                    elif "SVM" in secilen_motor: model = joblib.load('svm_hybrid2.pkl')
-                    elif "Karar Ağacı" in secilen_motor: model = joblib.load('dt_hybrid2.pkl')
+                    if "KARMA" in secilen_motor: model = joblib.load('megazord_fit.pkl')
+                    elif "XGBoost" in secilen_motor: model = joblib.load('xgb_fit.pkl')
+                    elif "Random Forest" in secilen_motor: model = joblib.load('rf_fit.pkl')
+                    elif "LightGBM" in secilen_motor: model = joblib.load('lgbm_fit.pkl')
+                    elif "SVM" in secilen_motor: model = joblib.load('svm_fit.pkl')
+                    elif "Karar Ağacı" in secilen_motor: model = joblib.load('dt_fit.pkl')
                     
-                    # Veri Hazırlama
                     X_metin = tfidf.transform([sade_url]) 
-                    
-                    # KİMYA BURADA BAŞLIYOR: Özellikleri arayüzde göstermek için değişkene alıyoruz
                     ham_ozellikler = ozellik_hazirla(sade_url)[0] 
                     X_sayisal = [ham_ozellikler] 
                     
@@ -189,14 +153,12 @@ if st.button("🚀 Bağlantıyı Tara"):
                     tahmin = model.predict(X_hibrit)
                     
                     st.markdown("### 📊 Analiz Sonucu")
-                    
                     if tahmin[0] == 1:
                         st.error("🚨 KRİTİK TEHLİKE! Bu bağlantı bir OLTALAMA (Phishing) sitesi olarak tanımlandı. Kesinlikle veri girişi yapmayınız!")
                         detaylar = analiz_nedenlerini_bul(saf_url_girisi)
                         with st.expander("🔍 Detaylı Analiz Nedenleri (XAI)", expanded=True):
                             if detaylar:
-                                for d in detaylar:
-                                    st.write(d)
+                                for d in detaylar: st.write(d)
                             else:
                                 st.write("🚩 Yapay zeka modeli, URL içindeki karmaşık karakter dizilimlerini (TF-IDF) geçmişteki saldırı örüntüleriyle yüksek oranda benzer bulmuştur.")
                             st.caption("Not: Bu bulgular makine öğrenimi modelinin kararını destekleyen yapısal anormalliklerdir.")
@@ -207,30 +169,27 @@ if st.button("🚀 Bağlantıyı Tara"):
                             st.write("✅ URL sözcüksel yapısı ve karakter dağılımı meşru kurumsal sitelerle (örn: .tr, global siteler) benzerlik göstermektedir.")
 
                     # ==========================================
-                    # 🚀 UZMAN MODU: JÜRİYE ŞOV YAPILACAK KISIM
+                    # 🚀 UZMAN MODU: 8 ÖZELLİKLE KUSURSUZ UYUM!
                     # ==========================================
                     if uzman_modu:
                         st.markdown("---")
                         st.markdown("### 🔬 Analist İstihbarat Ekranı (Arka Plan Verileri)")
                         st.info(f"**Vektörel Temiz URL:** `{sade_url}`")
-                        
                         st.write("**Çıkarılan Yapısal Öznitelikler (Feature Engineering):**")
-                        # 5'li kolon yapısı ile metrikleri yan yana çok şık diziyoruz
-                        col1, col2, col3, col4, col5 = st.columns(5)
+                        
+                        col1, col2, col3, col4 = st.columns(4)
                         col1.metric(label="Uzunluk", value=ham_ozellikler[0])
-                        col2.metric(label="Nokta (.)", value=ham_ozellikler[1])
+                        col2.metric(label="@ İşareti", value=ham_ozellikler[1])
                         col3.metric(label="Tire (-)", value=ham_ozellikler[2])
-                        col4.metric(label="Rakam Sayısı", value=ham_ozellikler[7])
-                        col5.metric(label="Subdomain", value=ham_ozellikler[9])
+                        col4.metric(label="IP Adresi", value="Var" if ham_ozellikler[3] == 1 else "Yok")
                         
-                        col6, col7, col8, col9, col10 = st.columns(5)
-                        col6.metric(label="Alt Çizgi (_)", value=ham_ozellikler[3])
-                        col7.metric(label="@ İşareti", value=ham_ozellikler[4])
-                        col8.metric(label="Soru (?)", value=ham_ozellikler[5])
-                        col9.metric(label="Eşittir (=)", value=ham_ozellikler[6])
-                        col10.metric(label="HTTPS", value="Var" if ham_ozellikler[8] == 1 else "Yok")
+                        col5, col6, col7, col8 = st.columns(4)
+                        col5.metric(label="Nokta (.)", value=ham_ozellikler[4])
+                        col6.metric(label="HTTPS", value="Var" if ham_ozellikler[5] == 1 else "Yok")
+                        col7.metric(label="Rakam Sayısı", value=ham_ozellikler[6])
+                        col8.metric(label="Tuzak Kelime", value=ham_ozellikler[7])
                         
-                        st.caption("Yukarıdaki 10 matematiksel özellik, kelime analizörü (TF-IDF) ile SciPy kütüphanesi üzerinden (hstack) birleştirilerek Hibrit Yapay Zeka modeline beslenmiştir.")
+                        st.caption("Yukarıdaki 8 matematiksel özellik, kelime analizörü (TF-IDF) ile SciPy kütüphanesi üzerinden birleştirilerek Hibrit Yapay Zeka modeline beslenmiştir.")
 
                 except FileNotFoundError:
                     st.error("Sistem Hatası: Yapay zeka model dosyaları (.pkl) bulunamadı!")
