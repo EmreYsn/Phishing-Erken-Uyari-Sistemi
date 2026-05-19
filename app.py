@@ -11,6 +11,12 @@ st.set_page_config(
 )
 
 st.markdown("""
+<meta name="description" content="Akademik araştırma projesi - URL tabanlı oltalama tespiti. YBS eğitim amaçlı siber güvenlik aracı.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+""", unsafe_allow_html=True)
+
+st.markdown("""
 <style>
     :root {
         --ana-renk: #0B2447; 
@@ -82,6 +88,21 @@ def analiz_nedenlerini_bul(url):
     if url.lower().endswith('.io') or '.io/' in url.lower():
         nedenler.append("🚩 Üst seviye alan adı (.io), oltalama faaliyetlerinde istatistiksel olarak yüksek risk barındırmaktadır.")
     return nedenler
+
+st.markdown("""
+<div style="background: linear-gradient(135deg, #1a5276, #2e86c1); padding: 20px; border-radius: 10px; margin-bottom: 25px; border-left: 5px solid #f39c12;">
+    <h4 style="color: #f39c12; margin: 0 0 10px 0;">⚠️ Akademik Araştırma Projesi</h4>
+    <p style="color: #ecf0f1; margin: 0; font-size: 0.95rem;">
+        Bu platform, <strong>Yönetim Bilişim Sistemleri</strong> eğitimi kapsamında geliştirilmiş bir 
+        <strong>siber güvenlik araştırma aracıdır</strong>. Makine öğrenimi modelleri kullanarak URL tabanlı 
+        oltalama (phishing) tespiti yapmaktadır. Herhangi bir kişisel veri toplamaz, 
+        zararlı yazılım barındırmaz ve tamamen eğitim amaçlıdır.
+    </p>
+    <p style="color: #85c1e9; margin: 8px 0 0 0; font-size: 0.85rem;">
+        👨‍🎓 Geliştirici: Yasin Emre Karabacak | 📧 yasinemre453@gmail.com
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
 st.title("🛡️ Oltalama Erken Uyarı Sistemi")
 st.markdown("### Siber Tehdit Laboratuvarına Hoş Geldiniz!")
